@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds the Doom screen plugin: build/doom.wasm and build/doom-<version>.zip.
 #
-# Needs: wasi-sdk (clang + wasi-libc), wasm-tools, wit-bindgen (C), python3, zip, curl.
+# Needs: wasi-sdk (clang + wasi-libc), wasm-tools, wit-bindgen (C), cargo (the shader check),
+# python3, zip, curl.
 # Point DOOM_TOOLS at a folder holding wasi-sdk-*/ and bin/{wasm-tools,wit-bindgen,wasm-opt},
 # or set WASI_SDK, WASM_TOOLS, WIT_BINDGEN and WASM_OPT (optional) one by one.
 set -euo pipefail
@@ -92,11 +93,16 @@ if grep -E '^\s*import ' "$B/doom.wit" | grep -vE 'import craft:plugin/(log|sour
     exit 1
 fi
 
+# --- Shader ----------------------------------------------------------------------------------
+# The CRT look is a SolidCraft screen shader: check it with naga against the host's declarations,
+# as SolidCraft does when it installs and draws the plugin.
+cargo run --quiet --release --manifest-path "$ROOT/tools/check-shader/Cargo.toml" -- "$ROOT/shaders/crt.wgsl"
+
 # --- Package ---------------------------------------------------------------------------------
 P="$B/package/doom"
 rm -rf "$B/package"
 mkdir -p "$P/licenses"
-cp "$ROOT/plugin.json" "$B/doom.wasm" "$P/"
+cp "$ROOT/plugin.json" "$B/doom.wasm" "$ROOT/shaders/crt.wgsl" "$P/"
 cp "$ROOT/COPYING" "$P/COPYING"
 cp "$ROOT/NOTICE.md" "$P/NOTICE.md"
 cp "$ROOT/freedoom/COPYING.txt" "$P/licenses/freedoom-COPYING.txt"

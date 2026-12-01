@@ -1,0 +1,13 @@
+[package]
+name = "check-shader"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-2.0-or-later"
+publish = false
+description = "Checks a SolidCraft screen shader with naga, against the host's own declarations."
+
+[dependencies]
+naga = { version = "30", default-features = false, features = ["wgsl-in"] }
+
+[profile.release]
+debug = false

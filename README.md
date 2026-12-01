@@ -8,7 +8,7 @@ game made for the Doom engine, and you can load your own WAD instead.
 
 ## Install
 
-1. Download `doom-0.1.0.zip` from the [v0.1.0 release](../../releases/tag/v0.1.0).
+1. Download `doom-0.2.0.zip` from the [v0.2.0 release](../../releases/tag/v0.2.0).
 2. In SolidCraft, open **Preferences > Plugins > Install from file** and pick the zip.
 3. The plugin adds **Play Doom** to the **Plugins** group of the Model tab. To play on your part,
    select a face and choose **Play Doom on Face**.
@@ -46,6 +46,22 @@ Escape always belongs to SolidCraft, which is why the menu is on backquote. Quit
 menu reminds you of that rather than closing anything.
 
 Savegames work while the screen runs, but they live in memory: they are gone when you close it.
+
+## The CRT look
+
+The picture goes through a CRT tube on its way to the face: scanlines that follow Doom's 200
+rows, a slight barrel curve with rounded corners, phosphor glow around bright areas, a faint
+flicker and darker corners. It is drawn at three times Doom's size (960 x 600), so the scanlines
+and the RGB mask have pixels of their own.
+
+![Freedoom with the CRT look on a modelled CRT monitor](docs/crt.png)
+
+Tune it on the plugin's card in **Preferences > Plugins**: **Scanlines**, **Curvature**,
+**Phosphor glow** and **Vignette**, each from off to strong. It needs SolidCraft with screen
+shaders (`shaders@0.2` screens); a ray-traced render in the Render workspace shows the picture
+too.
+
+![A ray-traced render of the monitor showing the game](docs/crt-render.png)
 
 ## Use your own WAD
 
@@ -88,9 +104,10 @@ and 140 ms. A typical tick uses about 10 million, and the tick that loads a leve
 million. Linear memory peaks at about 72 MiB. The manifest allows 4 billion fuel per call and
 256 MiB.
 
-`shaders/crt.wgsl` is a CRT look (scanlines, curvature, glow, flicker, vignette, each one a
-setting) for when SolidCraft can run a shader over a plugin's screen. The manifest doesn't use it
-yet.
+`shaders/crt.wgsl` is the CRT look: a SolidCraft screen shader that SolidCraft runs on every
+frame before it shows it on the face. The build checks it with naga against SolidCraft's own
+declarations for screen shaders (`tools/check-shader`, a copy of the host's prelude) and fails if
+SolidCraft would refuse it.
 
 ## Licences
 

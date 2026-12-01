@@ -1,35 +1,29 @@
-// CRT look for the Doom screen (WGSL).
+// CRT look for the Doom screen (WGSL), a SolidCraft screen shader (`"kind": "screen"`).
 //
 // Copyright (C) 2026 Tangency Labs
 // GPL-2.0-or-later; see COPYING.
 //
-// Not wired into plugin.json yet: the host's screen-shader support is still being built. This
-// file targets the shape planned for it:
+// SolidCraft runs `screen()` once per pixel of the picture shown on the face, from the game's
+// latest frame. What the host gives it (see SolidCraft's docs/plugin-shaders.md, "Screens"):
 //
-//   fn screen(px: ScPixel) -> vec4<f32>     the entry point, called once per output pixel
-//   sc_frame(uv) -> vec4<f32>               samples the live frame, uv (0,0) top left
-//   sc.time: f32, sc.resolution: vec2<f32>  seconds running, output size in pixels
-//   settings.<name>: f32                    the named settings the manifest declares
+//   px.uv, px.frame_size      0..1 across the picture from its top left; the frame's size
+//   sc_frame(uv)              the frame at uv, linear colour, filtered
+//   sc.size, sc.time          the picture's size in pixels (the frame's times "scale"); seconds run
+//   sc.settings               the four sliders plugin.json declares, in order:
+//     x  scanlines  default 0.45  range 0..1     darkening between the frame's rows
+//     y  curvature  default 0.12  range 0..0.3   barrel bend of the tube face
+//     z  glow       default 0.30  range 0..1     phosphor glow around bright areas
+//     w  vignette   default 0.45  range 0..1     darker corners
 //
-// The assumed pieces are px.uv and the `settings.` prefix. If the host names them differently,
-// only `screen()` at the bottom needs to change. Everything above it is plain functions that
-// take their inputs as arguments.
-//
-// Manifest settings (planned, shaders@0.2 style), 0 turns each part off:
-//   scanline_strength  default 0.45  range 0..1     darkening between the frame's rows
-//   curvature          default 0.12  range 0..0.3   barrel bend of the tube face
-//   bloom              default 0.30  range 0..1     phosphor glow around bright areas
-//   flicker            default 0.025 range 0..0.1   brightness wobble
-//   vignette           default 0.45  range 0..1     darker corners
+// 0 turns each part off. The flicker is fixed and faint.
 
-// The Doom frame is 320x200; the scanlines follow its rows.
-const CRT_SOURCE_SIZE: vec2<f32> = vec2<f32>(320.0, 200.0);
-// Fixed parts of the look (could become settings later).
+// Fixed parts of the look.
 const CRT_SCANLINE_SHARPNESS: f32 = 2.0;
 const CRT_MASK_STRENGTH: f32 = 0.18;
 const CRT_BLOOM_RADIUS: f32 = 1.6;
 const CRT_CORNER_RADIUS: f32 = 0.03;
 const CRT_BRIGHTNESS: f32 = 1.25;
+const CRT_FLICKER: f32 = 0.02;
 
 // Bends uv outward from the centre like the face of a tube.
 fn crt_barrel(uv: vec2<f32>, curvature: f32) -> vec2<f32> {
@@ -47,8 +41,8 @@ fn crt_tube_mask(uv: vec2<f32>, corner_radius: f32, resolution: vec2<f32>) -> f3
 }
 
 // Blurred picture for the glow: the centre plus 12 taps on two rings.
-fn crt_glow(uv: vec2<f32>) -> vec3<f32> {
-    let px = CRT_BLOOM_RADIUS / CRT_SOURCE_SIZE;
+fn crt_glow(uv: vec2<f32>, source: vec2<f32>) -> vec3<f32> {
+    let px = CRT_BLOOM_RADIUS / source;
     var sum = sc_frame(uv).rgb * 0.2;
     var w = 0.2;
     for (var i = 0; i < 6; i = i + 1) {
@@ -62,7 +56,7 @@ fn crt_glow(uv: vec2<f32>) -> vec3<f32> {
 }
 
 // The whole effect for one output pixel.
-fn crt(uv_in: vec2<f32>, time: f32, resolution: vec2<f32>,
+fn crt(uv_in: vec2<f32>, time: f32, resolution: vec2<f32>, source: vec2<f32>,
        scanline_strength: f32, curvature: f32, bloom: f32, flicker: f32,
        vignette: f32) -> vec4<f32> {
     let uv = crt_barrel(uv_in, curvature);
@@ -75,13 +69,13 @@ fn crt(uv_in: vec2<f32>, time: f32, resolution: vec2<f32>,
 
     // Phosphor glow: bright areas bleed into their neighbours, mostly in the highlights.
     if (bloom > 0.0) {
-        let g = crt_glow(uv);
+        let g = crt_glow(uv, source);
         col = col + g * g * bloom * 1.5;
     }
 
     // Scanlines: each source row is a bright band with darker gaps; bright rows bloom wider.
     if (scanline_strength > 0.0) {
-        let row = fract(uv.y * CRT_SOURCE_SIZE.y) - 0.5;
+        let row = fract(uv.y * source.y) - 0.5;
         let luma = dot(col, vec3<f32>(0.299, 0.587, 0.114));
         let width = mix(0.35, 0.6, clamp(luma, 0.0, 1.0));
         let band = exp(-pow(abs(row) / width, CRT_SCANLINE_SHARPNESS) * 2.0);
@@ -112,9 +106,8 @@ fn crt(uv_in: vec2<f32>, time: f32, resolution: vec2<f32>,
     return vec4<f32>(clamp(col, vec3<f32>(0.0), vec3<f32>(1.0)), 1.0);
 }
 
-// Host entry point (see the header for the assumed names).
-fn screen(px: ScPixel) -> vec4<f32> {
-    return crt(px.uv, sc.time, sc.resolution,
-               settings.scanline_strength, settings.curvature, settings.bloom,
-               settings.flicker, settings.vignette);
+// The host's entry point.
+fn screen(px: ScScreen) -> vec4<f32> {
+    let s = sc.settings;
+    return crt(px.uv, sc.time, sc.size, px.frame_size, s.x, s.y, s.z, CRT_FLICKER, s.w);
 }
