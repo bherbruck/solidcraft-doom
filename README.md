@@ -4,13 +4,16 @@ Doom, running as a SolidCraft plugin. It draws into a live screen, so you can pl
 or on a face of your part. It ships with [Freedoom](https://freedoom.github.io/) Phase 1, a free
 game made for the Doom engine, and you can load your own WAD instead.
 
-![Freedoom E1M1 running in the plugin](docs/screenshot.png)
+![Freedoom on the screen of a CRT monitor modelled in SolidCraft](docs/screenshot.png)
 
 ## Install
 
-1. Download `doom-0.1.0.zip` from the [latest release](../../releases/latest).
+1. Download `doom-0.1.0.zip` from the [v0.1.0 release](../../releases/tag/v0.1.0).
 2. In SolidCraft, open **Preferences > Plugins > Install from file** and pick the zip.
-3. Open the **Play Doom** screen. Click it to give it the keys.
+3. The plugin adds **Play Doom** to the **Plugins** group of the Model tab. To play on your part,
+   select a face and choose **Play Doom on Face**.
+4. Click the screen to give it the keys. **Escape** gives them back to SolidCraft; backquote
+   (`` ` ``) opens Doom's menu.
 
 The plugin is a WebAssembly component that imports nothing but SolidCraft's `log` and `source`
 interfaces: it can't touch your files, the network or your designs. The only file it reads is a
@@ -79,6 +82,15 @@ keys through the menu into E1M1, writes frames as PNG and prints the fuel each c
 ```sh
 cargo run --release --manifest-path harness/Cargo.toml -- build/doom.wasm frames/
 ```
+
+In the harness, `start` (unpacking Freedoom and loading it) uses about 1.6 billion units of fuel
+and 140 ms. A typical tick uses about 10 million, and the tick that loads a level about 300
+million. Linear memory peaks at about 72 MiB. The manifest allows 4 billion fuel per call and
+256 MiB.
+
+`shaders/crt.wgsl` is a CRT look (scanlines, curvature, glow, flicker, vignette, each one a
+setting) for when SolidCraft can run a shader over a plugin's screen. The manifest doesn't use it
+yet.
 
 ## Licences
 

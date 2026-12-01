@@ -100,10 +100,10 @@ fn script() -> Vec<(u64, Input)> {
     v.push((400, Input::KeyUp(k("KeyW"))));
     v.push((405, Input::KeyDown(k("Space"))));
     v.push((407, Input::KeyUp(k("Space"))));
-    // Menu again, then Quit Game: shows the "press Escape" message, Doom keeps running.
+    // Menu again (cursor on New Game), Up wraps to Quit Game: shows the "press Escape" message, Doom keeps running.
     v.push((430, Input::KeyDown(k("Backquote"))));
     v.push((432, Input::KeyUp(k("Backquote"))));
-    for t in [440u64, 445, 450, 455] {
+    for t in [440u64] {
         v.push((t, Input::KeyDown(k("ArrowUp"))));
         v.push((t + 1, Input::KeyUp(k("ArrowUp"))));
     }
