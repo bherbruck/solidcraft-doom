@@ -1167,6 +1167,10 @@ static char *M_SelectEndMessage(void)
 
 void M_QuitDOOM(int choice)
 {
+#ifdef DOOM_CANVAS
+    M_StartMessage("To leave Doom, press Escape:\nit gives the keys back to SolidCraft.\n\n(press a key)", NULL, false);
+    return;
+#endif
     DEH_snprintf(endstring, sizeof(endstring), "%s\n\n" DOSY,
                  DEH_String(M_SelectEndMessage()));
 

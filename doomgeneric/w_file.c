@@ -26,6 +26,9 @@
 #include "w_file.h"
 
 extern wad_file_class_t stdc_wad_file;
+#ifdef DOOM_CANVAS
+extern wad_file_class_t mem_wad_file;
+#endif
 
 /*
 #ifdef _WIN32
@@ -59,6 +62,14 @@ wad_file_t *W_OpenFile(char *path)
     // Use the OS's virtual memory subsystem to map WAD files
     // directly into memory.
     //
+
+#ifdef DOOM_CANVAS
+    result = mem_wad_file.OpenFile(path);
+    if (result != NULL)
+    {
+        return result;
+    }
+#endif
 
     if (!M_CheckParm("-mmap"))
     {

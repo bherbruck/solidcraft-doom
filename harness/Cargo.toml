@@ -1,0 +1,14 @@
+[package]
+name = "doom-harness"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-2.0-or-later"
+publish = false
+description = "Runs the Doom canvas component headless: start, ticks with scripted keys, PNG frames, fuel."
+
+[dependencies]
+wasmtime = { version = "51", default-features = false, features = ["component-model", "cranelift", "runtime", "std"] }
+png = "0.18"
+
+[profile.release]
+debug = false

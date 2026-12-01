@@ -55,7 +55,11 @@
 #include <CoreFoundation/CFUserNotification.h>
 #endif
 
+#ifdef DOOM_CANVAS
+#define DEFAULT_RAM 32 /* MiB */
+#else
 #define DEFAULT_RAM 6 /* MiB */
+#endif
 #define MIN_RAM     6  /* MiB */
 
 
@@ -264,7 +268,7 @@ void I_Quit (void)
 #endif
 }
 
-#if !defined(_WIN32) && !defined(__MACOSX__) && !defined(__DJGPP__)
+#if !defined(_WIN32) && !defined(__MACOSX__) && !defined(__DJGPP__) && !defined(DOOM_CANVAS)
 #define ZENITY_BINARY "/usr/bin/zenity"
 
 // returns non-zero if zenity is available
@@ -456,7 +460,9 @@ void I_Error (char *error, ...)
 
 #else
     {
+#ifndef DOOM_CANVAS
         ZenityErrorBox(msgbuf);
+#endif
     }
 #endif
 

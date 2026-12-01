@@ -18,7 +18,7 @@ package craft:plugin@0.2.0;
 // - `forms@0.1`: with `commands`, forms.open, to request a populated command form;
 //   programs receive an interactive-required refusal instead of a window.
 // - `dialog@0.1`: dialog-provider, for command field patches or file-aware importer updates.
-// - `canvas@0.1`: world `canvas-plugin`, a live picture the plugin draws frame by frame. The host
+// - `screen@0.1`: world `screen-plugin`, a live picture the plugin draws frame by frame. The host
 //   shows it in a panel or on a face of the model and hands it the keys while it has the focus.
 // Later capabilities (viewport) arrive as their own interfaces. While the version is
 // 0.x, a minor version may break the one before it. 0.2 added `plugin-error.unsupported`. A host
@@ -442,12 +442,12 @@ world importer-dialog-plugin {
     export dialog-provider;
 }
 
-// A live canvas (capability `canvas@0.1`). The manifest's `runtime.canvas` names its size, its
+// A live screen (capability `screen@0.1`). The manifest's `runtime.screen` names its size, its
 // rate and, optionally, a file the user may pick for it. The host keeps one instance running on a
-// worker while the canvas is shown: `start` once, then `tick` at the declared rate (at most 60 a
-// second), paused while the canvas is hidden, minimised or paused by the user. The host shows the
+// worker while the screen is shown: `start` once, then `tick` at the declared rate (at most 60 a
+// second), paused while the screen is hidden, minimised or paused by the user. The host shows the
 // last frame a tick returned; a tick never blocks the window.
-interface canvas-provider {
+interface screen-provider {
     use types.{plugin-error};
     use source.{file-info};
 
@@ -455,7 +455,7 @@ interface canvas-provider {
     // alpha; straight alpha). At most the manifest's size.
     record frame { width: u32, height: u32, rgba: list<u8> }
 
-    // Where the pointer is, in the canvas's own pixels (0,0 top left), and how far it moved since
+    // Where the pointer is, in the screen's own pixels (0,0 top left), and how far it moved since
     // the last move.
     record pointer-motion { x: f32, y: f32, dx: f32, dy: f32 }
 
@@ -470,21 +470,21 @@ interface canvas-provider {
         pointer-move(pointer-motion),
         pointer-down(u8),
         pointer-up(u8),
-        // The canvas got (true) or lost (false) the keys. Keys held when it is lost are released
+        // The screen got (true) or lost (false) the keys. Keys held when it is lost are released
         // first.
         focus(bool),
     }
 
-    // Called once before the first tick. `file`: the file the user picked for this canvas, read
+    // Called once before the first tick. `file`: the file the user picked for this screen, read
     // with `source.read("", ...)`, or none to use the plugin's own.
     start: func(file: option<file-info>) -> result<_, plugin-error>;
-    // One step. `now-ms`: milliseconds since `start`, counting only time the canvas ran. Returns a
+    // One step. `now-ms`: milliseconds since `start`, counting only time the screen ran. Returns a
     // new frame, or none to keep showing the last one.
     tick: func(now-ms: u64, input: list<input>) -> result<option<frame>, plugin-error>;
 }
 
-world canvas-plugin {
+world screen-plugin {
     import log;
     import source;
-    export canvas-provider;
+    export screen-provider;
 }

@@ -1,0 +1,21 @@
+{
+  "id": "doom",
+  "name": "Doom",
+  "version": "0.1.0",
+  "description": "Freedoom on a screen: in a panel, or on a face of your part.",
+  "capabilities": ["screen@0.1"],
+  "runtime": {
+    "module": "doom.wasm",
+    "entries": [],
+    "commands": [],
+    "screen": {
+      "title": "Play Doom",
+      "width": 320,
+      "height": 200,
+      "aspect": [4, 3],
+      "rate_hz": 35,
+      "file": {"label": "WAD file", "extensions": ["wad"]}
+    },
+    "limits": {"fuel": 4000000000, "memory_mib": 256, "deadline_ms": 30000}
+  }
+}
