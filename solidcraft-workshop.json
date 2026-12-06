@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "doom",
+  "name": "Doom",
+  "kind": "plugin",
+  "version": "0.2.0",
+  "licence": "GPL-2.0",
+  "min_app_version": "0.54.0",
+  "summary": "Play Freedoom on a screen in SolidCraft: in a panel or on a face of your part, with a CRT look.",
+  "description": "README.md",
+  "category": "hobby",
+  "tags": ["game", "screen", "crt", "freedoom", "wasm"],
+  "permissions": [],
+  "files": [
+    { "asset": "doom-0.2.0.zip", "role": "package" },
+    { "path": "docs/crt.png", "role": "image" },
+    { "path": "docs/screenshot.png", "role": "image" },
+    { "path": "docs/crt-render.png", "role": "image" }
+  ]
+}
